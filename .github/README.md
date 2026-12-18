@@ -1,5 +1,27 @@
 # Cascade Lift Robot: Particle Filter Localization
 
+## Before running: confirm or change these exact settings
+
+The line numbers below refer to the current source; confirm the values against
+the actual robot before relying on localization.
+
+- **Ports:** confirm motors and Distance Sensors in `src/robot-config.cpp:12-24`,
+  then confirm the Inertial Sensor and tracking Rotation Sensor ports in
+  `src/main.cpp:53,87`.
+- **Starting pose:** change `src/autons.cpp:152` to the robot's actual X, Y
+  (inches), and heading (degrees).
+- **Distance Sensors:** measure and set positions at `src/autons.cpp:144-147`;
+  confirm sensor 1 faces back (`180°`) and sensor 2 right (`90°`) at
+  `src/autons.cpp:148-149`.
+- **Tracking pod:** measure wheel diameter and signed offset in
+  `src/main.cpp:90,95` and `src/particle_filter.cpp:32-33`. The off-center
+  rotation correction may have a sign error, so use a near-centerline pod and
+  near-zero filter offset until a turn-in-place test confirms it.
+- **Field and tuning:** check field dimensions and filter defaults in
+  `src/particle_filter.cpp:26-74`.
+
+Allow the Inertial Sensor to finish startup calibration before testing.
+
 This document describes the particle-filter localization code, where its
 hardware and tuning values are configured, and how to run its diagnostic
 autonomous. The diagnostic reports localization; it does not drive the robot.
@@ -16,8 +38,10 @@ autonomous. The diagnostic reports localization; it does not drive the robot.
    below match the actual devices.
 2. Set the robot's actual starting pose in `particle_filter_test()` in
    `src/autons.cpp`. It currently uses `(12.0, 12.0, 0.0)`.
-3. Configure both Distance Sensor mounting positions and angles in that same
-   function. They currently inherit zero-offset defaults.
+3. Configure both Distance Sensor mounting positions and verify their angles
+   in that same function. The test currently assumes sensor 1 faces backward
+   (`180°`) and sensor 2 faces right (`90°`); the explicit positions are
+   currently zero placeholders and must be measured.
 4. Build and upload the project with the VEX VS Code extension.
 5. Before starting autonomous, tap the Brain screen to cycle through the
    choices until **Particle Filter Test** appears (the ninth menu choice).
@@ -135,17 +159,19 @@ For example, these values are placeholders until measured:
 ```cpp
 config.distance1.mount_x = 0.0;
 config.distance1.mount_y = 0.0;
-config.distance1.mount_angle_deg = 0.0;
+config.distance1.mount_angle_deg = 180.0; // facing backward
 
 config.distance2.mount_x = 0.0;
 config.distance2.mount_y = 0.0;
-config.distance2.mount_angle_deg = 180.0;
+config.distance2.mount_angle_deg = 90.0; // facing right
 ```
 
 Measure each offset from the robot's rotation center to the sensor's sensing
 origin. Measure the sensor's facing direction relative to the robot's forward
 axis. The code currently leaves both offsets at `0.0`; those are not measured
-mounting positions.
+mounting positions. In this example, replace the zero offsets with measured
+values. A backward sensor will typically have a negative `mount_y`; a
+right-side sensor will typically have a positive `mount_x`.
 
 ### 4. Tracking wheel and inertial sensor setup
 

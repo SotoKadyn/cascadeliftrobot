@@ -141,6 +141,12 @@ void particle_filter_test(){
   config.inertial_sensor = &chassis.Gyro;
   config.distance1.sensor = &DistanceSensor1;
   config.distance2.sensor = &DistanceSensor2;
+  config.distance1.mount_x = 0.0;
+  config.distance1.mount_y = 0.0;
+  config.distance2.mount_x = 0.0;
+  config.distance2.mount_y = 0.0;
+  config.distance1.mount_angle_deg = 180.0;
+  config.distance2.mount_angle_deg = 90.0;
 
   ParticleFilter filter(config);
   filter.setPose(12.0, 12.0, 0.0);

@@ -119,6 +119,11 @@ void pre_auton() {
   // Initializing Robot Configuration. DO NOT REMOVE!
   vexcodeInit();
   default_constants();
+chassis.Gyro.calibrate();
+while (chassis.Gyro.isCalibrating()) {
+  task::sleep(10);
+}
+Controller1.rumble(". .");
 
   while(!auto_started){
     Brain.Screen.clearScreen();
