@@ -38,7 +38,7 @@ Drive chassis(
 //HOLONOMIC_TWO_ROTATION
 //
 //Write it here:
-ZERO_TRACKER_NO_ODOM,
+TANK_ONE_FORWARD_ROTATION,
 
 //Add the names of your Drive motors into the motor groups below, separated by commas, i.e. motor_group(Motor1,Motor2,Motor3).
 //You will input whatever motor names you chose when you configured your robot using the sidebar configurer, they don't have to be "Motor1" and "Motor2".
@@ -84,7 +84,7 @@ PORT3,     -PORT4,
 //If you are using position tracking, this is the Forward Tracker port (the tracker which runs parallel to the direction of the chassis).
 //If this is a rotation sensor, enter it in "PORT1" format, inputting the port below.
 //If this is an encoder, enter the port as an integer. Triport A will be a "1", Triport B will be a "2", etc.
-8,
+PORT8,
 
 //Input the Forward Tracker diameter (reverse it to make the direction switch):
 2.75,
@@ -95,7 +95,7 @@ PORT3,     -PORT4,
 -2,
 
 //Input the Sideways Tracker Port, following the same steps as the Forward Tracker Port:
-1,
+PORT11,
 
 //Sideways tracker diameter (reverse to make the direction switch):
 -2.75,
@@ -223,6 +223,11 @@ void autonomous(void) {
 /*---------------------------------------------------------------------------*/
 
 void usercontrol(void) {
+  timer clawTimer;
+  bool clawRunning = false;
+  bool buttonAPreviouslyPressed = false;
+  bool buttonBPreviouslyPressed = false;
+
   // User control code here, inside the loop
   while (1) {
     // This is the main execution loop for the user control program.
@@ -244,6 +249,29 @@ void usercontrol(void) {
       Lift.stop(hold);
     }
 
+    bool buttonAPressed = Controller1.ButtonA.pressing();
+    bool buttonBPressed = Controller1.ButtonB.pressing();
+
+    if (!clawRunning) {
+      if (buttonAPressed && !buttonAPreviouslyPressed) {
+        ClawMotor.spin(fwd, 100, pct);
+        clawTimer.reset();
+        clawRunning = true;
+      } else if (buttonBPressed && !buttonBPreviouslyPressed) {
+        ClawMotor.spin(reverse, 100, pct);
+        clawTimer.reset();
+        clawRunning = true;
+      }
+    }
+
+    if (clawRunning && clawTimer.time(msec) >= 2000) {
+      ClawMotor.stop(hold);
+      clawRunning = false;
+    }
+
+    buttonAPreviouslyPressed = buttonAPressed;
+    buttonBPreviouslyPressed = buttonBPressed;
+
     wait(20, msec); // Sleep the task for a short amount of time to
                     // prevent wasted resources.
   }
@@ -253,6 +281,12 @@ void usercontrol(void) {
 // Main will set up the competition functions and callbacks.
 //
 int main() {
+  Lift.setStopping(hold);
+  Lift.setVelocity(100, pct);
+  Lift.setMaxTorque(100, pct);
+  ClawMotor.setStopping(hold);
+  ClawMotor.setVelocity(100, pct);
+  ClawMotor.setMaxTorque(100, pct);
   // Set up callbacks for autonomous and driver control periods.
   Competition.autonomous(autonomous);
   Competition.drivercontrol(usercontrol);

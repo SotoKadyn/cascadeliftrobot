@@ -40,7 +40,7 @@ ParticleFilterConfig ParticleFilter::defaultConfig() {
 
   config.distance1.sensor = 0;
   config.distance1.mount_x = 0.0; // measure from the center of the robot to the sensor right is positive
-  config.distance1.mount_y = 0.0; // measure from the center of the robot to the sensor forward is positive
+  config.distance1.mount_y = 0.25; // measure from the center of the robot to the sensor forward is positive
   config.distance1.mount_angle_deg = 0.0;
   config.distance1.measurement_sigma = 2.0;
   config.distance1.min_valid_inches = 2.0;
