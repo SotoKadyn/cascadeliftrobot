@@ -223,11 +223,6 @@ void autonomous(void) {
 /*---------------------------------------------------------------------------*/
 
 void usercontrol(void) {
-  timer clawTimer;
-  bool clawRunning = false;
-  bool buttonAPreviouslyPressed = false;
-  bool buttonBPreviouslyPressed = false;
-
   // User control code here, inside the loop
   while (1) {
     // This is the main execution loop for the user control program.
@@ -249,28 +244,13 @@ void usercontrol(void) {
       Lift.stop(hold);
     }
 
-    bool buttonAPressed = Controller1.ButtonA.pressing();
-    bool buttonBPressed = Controller1.ButtonB.pressing();
-
-    if (!clawRunning) {
-      if (buttonAPressed && !buttonAPreviouslyPressed) {
-        ClawMotor.spin(fwd, 100, pct);
-        clawTimer.reset();
-        clawRunning = true;
-      } else if (buttonBPressed && !buttonBPreviouslyPressed) {
-        ClawMotor.spin(reverse, 100, pct);
-        clawTimer.reset();
-        clawRunning = true;
-      }
-    }
-
-    if (clawRunning && clawTimer.time(msec) >= 2000) {
+    if (Controller1.ButtonL1.pressing()) {
+      ClawMotor.spin(fwd, 100, pct);
+    } else if (Controller1.ButtonL2.pressing()) {
+      ClawMotor.spin(reverse, 100, pct);
+    } else {
       ClawMotor.stop(hold);
-      clawRunning = false;
     }
-
-    buttonAPreviouslyPressed = buttonAPressed;
-    buttonBPreviouslyPressed = buttonBPressed;
 
     wait(20, msec); // Sleep the task for a short amount of time to
                     // prevent wasted resources.
